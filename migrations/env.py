@@ -13,12 +13,18 @@ from src.config.database.settings import settings as database_settings
 # access to the values within the .ini file in use.
 config = context.config
 
+import os
+
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", database_settings.database_url)
+override_url = os.getenv("ALEMBIC_DB_URL")
+if override_url:
+    config.set_main_option("sqlalchemy.url", override_url)
+else:
+    config.set_main_option("sqlalchemy.url", database_settings.database_url)
 # add your model's MetaData object here
 # for 'autogenerate' support
 # from myapp import mymodel
