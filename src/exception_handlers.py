@@ -5,12 +5,11 @@ from src.auth.exceptions.token import AccessTokenMissing, RefreshTokenMissing
 from src.libs.exceptions import NotFound, AlreadyExists, PaginationError
 from src.auth.exceptions.token import InvalidSignatureError
 from src.auth.exceptions.auth import CredentialsException
+from src.payment.exceptions.payment import InvalidPaymentMethod, InvalidPaymentProvider
 
 
 async def not_found_exception_handler(request: Request, exc: NotFound):
-    """
-    Handles NotFound exceptions, returning a 404 response.
-    """
+    """Handles NotFound exceptions, returning a 404 response."""
     return JSONResponse(
         status_code=status.HTTP_404_NOT_FOUND,
         content={"detail": str(exc) or "Resource not found."},
@@ -18,9 +17,7 @@ async def not_found_exception_handler(request: Request, exc: NotFound):
 
 
 async def already_exists_exception_handler(request: Request, exc: AlreadyExists):
-    """
-    Handles AlreadyExists exceptions, returning a 409 response.
-    """
+    """Handles AlreadyExists exceptions, returning a 409 response."""
     return JSONResponse(
         status_code=status.HTTP_409_CONFLICT,
         content={"detail": str(exc) or "Resource already exists."},
@@ -28,9 +25,7 @@ async def already_exists_exception_handler(request: Request, exc: AlreadyExists)
 
 
 async def pagination_exception_handler(request: Request, exc: PaginationError):
-    """
-    Handles PaginationError exceptions, returning a 400 response.
-    """
+    """Handles PaginationError exceptions, returning a 400 response."""
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content={"detail": str(exc) or "Pagination error, offset or limit invalid."},
@@ -40,9 +35,7 @@ async def pagination_exception_handler(request: Request, exc: PaginationError):
 async def token_invalid_signature_exception_handler(
     request: Request, exc: InvalidSignatureError
 ):
-    """
-    Handles InvalidSignatureError exceptions, returning a 400 response.
-    """
+    """Handles InvalidSignatureError exceptions, returning a 400 response."""
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content={"detail": str(exc) or "Token invalid."},
@@ -58,6 +51,7 @@ async def credentials_exception_handler(request: Request, exc: CredentialsExcept
 
 
 async def access_token_missing_handler(request: Request, exc: AccessTokenMissing):
+    """Handles AccessTokenMissing exceptions, returning a 401 response."""
     return JSONResponse(
         status_code=401,
         content={
@@ -68,12 +62,29 @@ async def access_token_missing_handler(request: Request, exc: AccessTokenMissing
 
 
 async def refresh_token_missing_handler(request: Request, exc: RefreshTokenMissing):
+    """Handles RefreshTokenMissing exceptions, returning a 401 response."""
     return JSONResponse(
         status_code=401,
         content={
             "detail": str(exc) or "Refresh token missing",
             "code": "refresh_token_missing",
         },
+    )
+
+
+async def invalid_payment_method_handler(request: Request, exc: InvalidPaymentMethod):
+    """Handles InvalidPaymentMethod exceptions, returning a 400 response."""
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"detail": str(exc) or "Invalid payment method."},
+    )
+
+
+async def invalid_payment_provider_handler(request: Request, exc: InvalidPaymentProvider):
+    """Handles InvalidPaymentProvider exceptions, returning a 400 response."""
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"detail": str(exc) or "Invalid payment provider."},
     )
 
 
@@ -85,4 +96,6 @@ exception_handlers = {
     CredentialsException: credentials_exception_handler,
     AccessTokenMissing: access_token_missing_handler,
     RefreshTokenMissing: refresh_token_missing_handler,
+    InvalidPaymentMethod: invalid_payment_method_handler,
+    InvalidPaymentProvider: invalid_payment_provider_handler,
 }
